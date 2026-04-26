@@ -1,71 +1,88 @@
 package com.servlet;
 
-import java.io.IOException;
-import java.io.PrintWriter;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-
-import javax.servlet.ServletException;
+import java.io.*;
 import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-
+import javax.servlet.http.*;
+import java.sql.*;
 import com.dao.EmployeeDAO;
 
 @WebServlet("/DeleteEmployeeServlet")
 public class DeleteEmployeeServlet extends HttpServlet {
 
-    protected void doPost(HttpServletRequest req, HttpServletResponse res)
-            throws ServletException, IOException {
+protected void doPost(HttpServletRequest req,
+HttpServletResponse res)
+throws IOException {
 
-        res.setContentType("text/html");
-        PrintWriter out = res.getWriter();
+res.setContentType("text/html");
+PrintWriter out = res.getWriter();
 
-        Connection con = null;
-        PreparedStatement ps = null;
+try{
 
-        try {
+Connection con = EmployeeDAO.getConnection();
 
-            con = EmployeeDAO.getConnection();
+PreparedStatement ps =
+con.prepareStatement("delete from Employee where Empno=?");
 
-            if (con == null) {
-                out.println("<h2>Database Connection Failed</h2>");
-                return;
-            }
+ps.setInt(1,
+Integer.parseInt(req.getParameter("empno")));
 
-            int empno = Integer.parseInt(req.getParameter("empno"));
+int i = ps.executeUpdate();
 
-            ps = con.prepareStatement(
-                    "DELETE FROM Employee WHERE Empno=?");
+out.println("<html>");
+out.println("<head>");
+out.println("<title>Delete Employee</title>");
 
-            ps.setInt(1, empno);
+out.println("<style>");
 
-            int i = ps.executeUpdate();
+out.println("body{");
+out.println("margin:0;");
+out.println("padding:0;");
+out.println("height:100vh;");
+out.println("display:flex;");
+out.println("justify-content:center;");
+out.println("align-items:center;");
+out.println("background:linear-gradient(to right,#74ebd5,#ACB6E5);");
+out.println("font-family:Arial;");
+out.println("}");
 
-            if (i > 0) {
-                out.println("<h2>Employee Deleted Successfully</h2>");
-            } else {
-                out.println("<h2>Employee Not Found</h2>");
-            }
+out.println(".box{");
+out.println("width:450px;");
+out.println("background:white;");
+out.println("padding:30px;");
+out.println("border-radius:15px;");
+out.println("text-align:center;");
+out.println("box-shadow:0 0 15px gray;");
+out.println("}");
 
-            out.println("<br><a href='index.jsp'>Home</a>");
+out.println("a{");
+out.println("text-decoration:none;");
+out.println("color:#3498db;");
+out.println("font-weight:bold;");
+out.println("}");
 
-        } catch (Exception e) {
-            out.println("<h2>Error: " + e.getMessage() + "</h2>");
-        } finally {
+out.println("</style>");
 
-            try {
-                if (ps != null)
-                    ps.close();
-            } catch (Exception e) {
-            }
+out.println("</head>");
+out.println("<body>");
 
-            try {
-                if (con != null)
-                    con.close();
-            } catch (Exception e) {
-            }
-        }
-    }
+out.println("<div class='box'>");
+
+if(i>0)
+out.println("<h2>Employee Deleted Successfully</h2>");
+else
+out.println("<h2>Employee Not Found</h2>");
+
+out.println("<br><br>");
+out.println("<a href='index.jsp'>Home</a>");
+
+out.println("</div>");
+
+out.println("</body>");
+out.println("</html>");
+
+}catch(Exception e){
+out.println(e);
+}
+
+}
 }

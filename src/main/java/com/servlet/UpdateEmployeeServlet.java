@@ -1,73 +1,91 @@
 package com.servlet;
 
-import java.io.IOException;
-import java.io.PrintWriter;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-
-import javax.servlet.ServletException;
+import java.io.*;
 import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-
+import javax.servlet.http.*;
+import java.sql.*;
 import com.dao.EmployeeDAO;
 
 @WebServlet("/UpdateEmployeeServlet")
 public class UpdateEmployeeServlet extends HttpServlet {
 
-    protected void doPost(HttpServletRequest req, HttpServletResponse res)
-            throws ServletException, IOException {
+protected void doPost(HttpServletRequest req,
+HttpServletResponse res)
+throws IOException {
 
-        res.setContentType("text/html");
-        PrintWriter out = res.getWriter();
+res.setContentType("text/html");
+PrintWriter out = res.getWriter();
 
-        Connection con = null;
-        PreparedStatement ps = null;
+try{
 
-        try {
+int empno = Integer.parseInt(req.getParameter("empno"));
+double salary = Double.parseDouble(req.getParameter("salary"));
 
-            con = EmployeeDAO.getConnection();
+Connection con = EmployeeDAO.getConnection();
 
-            if (con == null) {
-                out.println("<h2>Database Connection Failed</h2>");
-                return;
-            }
+PreparedStatement ps =
+con.prepareStatement("update Employee set Bsalary=? where Empno=?");
 
-            int empno = Integer.parseInt(req.getParameter("empno"));
-            double salary = Double.parseDouble(req.getParameter("bsalary"));
+ps.setDouble(1, salary);
+ps.setInt(2, empno);
 
-            ps = con.prepareStatement(
-                    "UPDATE Employee SET Bsalary=? WHERE Empno=?");
+int i = ps.executeUpdate();
 
-            ps.setDouble(1, salary);
-            ps.setInt(2, empno);
+out.println("<html>");
+out.println("<head>");
+out.println("<title>Update Employee</title>");
 
-            int i = ps.executeUpdate();
+out.println("<style>");
 
-            if (i > 0) {
-                out.println("<h2>Employee Updated Successfully</h2>");
-            } else {
-                out.println("<h2>Employee Not Found</h2>");
-            }
+out.println("body{");
+out.println("margin:0;");
+out.println("padding:0;");
+out.println("height:100vh;");
+out.println("display:flex;");
+out.println("justify-content:center;");
+out.println("align-items:center;");
+out.println("background:linear-gradient(to right,#74ebd5,#ACB6E5);");
+out.println("font-family:Arial;");
+out.println("}");
 
-            out.println("<br><a href='index.jsp'>Home</a>");
+out.println(".box{");
+out.println("width:450px;");
+out.println("background:white;");
+out.println("padding:30px;");
+out.println("border-radius:15px;");
+out.println("text-align:center;");
+out.println("box-shadow:0 0 15px gray;");
+out.println("}");
 
-        } catch (Exception e) {
-            out.println("<h2>Error: " + e.getMessage() + "</h2>");
-        } finally {
+out.println("a{");
+out.println("text-decoration:none;");
+out.println("color:#3498db;");
+out.println("font-weight:bold;");
+out.println("}");
 
-            try {
-                if (ps != null)
-                    ps.close();
-            } catch (Exception e) {
-            }
+out.println("</style>");
 
-            try {
-                if (con != null)
-                    con.close();
-            } catch (Exception e) {
-            }
-        }
-    }
+out.println("</head>");
+out.println("<body>");
+
+out.println("<div class='box'>");
+
+if(i>0)
+out.println("<h2>Employee Updated Successfully</h2>");
+else
+out.println("<h2>Employee Not Found</h2>");
+
+out.println("<br><br>");
+out.println("<a href='index.jsp'>Home</a>");
+
+out.println("</div>");
+
+out.println("</body>");
+out.println("</html>");
+
+}catch(Exception e){
+out.println(e);
+}
+
+}
 }
